@@ -100,9 +100,14 @@ export async function isle(req, env) {
   const store = d1Store(env.DB);
 
   try {
+    /* --- teşhis: hangi ayarların sunucuya ulaştığını gösterir (değerleri göstermez) --- */
+    if (yol === "/durum" && req.method === "GET") {
+      return json({ degiskenler: Object.keys(env || {}).filter((k) => k !== "DB" && k !== "ASSETS"), tokenSecret: !!ENV.TOKEN_SECRET, kullanicilar: kullanicilar().length, veritabani: !!env.DB });
+    }
+
     /* --- giriş --- */
     if (yol === "/giris" && req.method === "POST") {
-      if (!SECRET()) return json({ hata: "Sunucu ayarı eksik: Netlify'da TOKEN_SECRET değişkeni tanımlı değil." }, 500);
+      if (!SECRET()) return json({ hata: "Sunucu ayarı eksik: TOKEN_SECRET değişkeni sunucuya ulaşmıyor. Cloudflare'de değişkeni ekledikten sonra Deploy etmeyi unutma." }, 500);
       const b = await req.json().catch(() => ({}));
       /* Şifresiz giriş: kısıtlı "kesim" rolü. Kapatmak için Netlify'da ACIK_GIRIS=kapali yaz. */
       if (b.acik) {
